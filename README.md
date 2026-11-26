@@ -18,39 +18,35 @@ Clinic website: [www.fxmed.ng](https://www.fxmed.ng)
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Users
-        P[Patients and the public]
-        S[Clinicians and staff]
-        L[Learners and ambassadors]
-    end
+flowchart TB
+    U["Patients, clinicians, staff, learners and ambassadors"]
     subgraph App["Next.js App Router on Vercel"]
-        W[Website, intake forms and Zara assistant]
+        direction LR
+        W[Website and Zara assistant]
         PP[Patient portal]
         E[EMR and clinical workspace]
-        O[Operations: CRM, HR, training, content]
-        API[API routes with server-side role checks]
+        O[CRM, HR and training]
     end
+    API["API routes: server-side role checks and audit logging"]
     subgraph Data["Supabase"]
+        direction LR
         DB[(Postgres with row-level security)]
         AU[Auth]
         ST[Private file storage]
     end
     subgraph AI["AI providers with fallback"]
+        direction LR
         C[Claude]
         G[Gemini]
         OA[OpenAI]
     end
-    PS[Paystack payments]
-    EM[Transactional email]
+    PS[Paystack and email]
 
-    P --> W & PP
-    S --> E & O
-    L --> W
-    W & PP & E & O --> API
-    API --> DB & AU & ST
-    API --> C & G & OA
-    API --> PS & EM
+    U --> App
+    App --> API
+    API --> Data
+    API --> AI
+    API --> PS
 ```
 
 Clinical data is reached only through API routes that check the user's role on the server, and chart views and document downloads are written to an audit log.
